@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ID Card Details</title>
+<style>
+    :root {
+        --primary: #5DE2E7;
+        --primary-dark: #2bcbd0;
+        --background: #000000;
+        --surface: #0a0a0a;
+        --card: #111111;
+        --text: #ffffff;
+        --text-secondary: #888888;
+        --border: #222222;
+        --success: #00d4aa;
+        --danger: #ff6b6b;
+        --warning: #ffa726;
+        --info: #5DE2E7;
+    }
+    
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        background: var(--background);
+        color: var(--text);
+        min-height: 100vh;
+        line-height: 1.6;
+        overflow-x: hidden;
+    }
+    
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px;
+        animation: fadeIn 0.6s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+    }
+    
+    .back-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 24px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.3s;
+    }
+    
+    .back-btn:hover {
+        background: var(--card);
+        border-color: var(--primary);
+        transform: translateX(-5px);
+    }
+    
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .logo-icon {
+        width: 120px; /* Adjust based on your design */
+        height: 40px; /* Keep your original height */
+        background: transparent; /* Remove gradient background */
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden; /* Important for rectangular logo */
+    }
+
+    /* If using img inside .logo-icon */
+    .logo-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain; /* This maintains aspect ratio */
+        border-radius: 10px;
+    }
+
+    /* For inline SVG */
+    .logo-icon svg {
+        width: 100%;
+        height: 100%;
+        border-radius: 10px;
+    }
+    
+    .logo-text {
+        font-size: 24px;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--primary), #00c6ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .id-display {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        margin-bottom: 50px;
+    }
+    
+    @media (max-width: 900px) {
+        .id-display {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    .id-left {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+    
+    .id-card-preview {
+        background: var(--card);
+        border-radius: 20px;
+        padding: 40px;
+        border: 1px solid var(--border);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .id-card-preview::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary), #00c6ff);
+    }
+    
+    .id-card-header {
+        display: flex;
+        align-items: center;
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+    
+    .id-avatar {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid var(--primary);
+        box-shadow: 0 15px 40px rgba(93, 226, 231, 0.3);
+    }
+    
+    .id-header-info {
+        flex: 1;
+    }
+    
+    .id-name {
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 8px;
+        background: linear-gradient(135deg, var(--primary), #00c6ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .id-code {
+        font-family: 'Courier New', monospace;
+        font-size: 18px;
+        color: var(--primary);
+        background: rgba(93, 226, 231, 0.1);
+        padding: 8px 16px;
+        border-radius: 20px;
+        display: inline-block;
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+    
+    .id-status {
+        margin-top: 15px;
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .status-badge {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        background: var(--surface);
+        border: 1px solid var(--border);
+    }
+    
+    .status-badge.valid {
+        background: rgba(0, 212, 170, 0.1);
+        border-color: var(--success);
+        color: var(--success);
+    }
+    
+    .status-badge.invalid {
+        background: rgba(255, 107, 107, 0.1);
+        border-color: var(--danger);
+        color: var(--danger);
+    }
+    
+    .id-right {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+    
+    .info-section {
+        background: var(--card);
+        border-radius: 20px;
+        padding: 30px;
+        border: 1px solid var(--border);
+    }
+    
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--border);
+    }
+    
+    .section-icon {
+        width: 40px;
+        height: 40px;
+        background: rgba(93, 226, 231, 0.1);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        font-size: 18px;
+    }
+    
+    .section-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text);
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+    
+    .info-item {
+        padding: 15px;
+        background: var(--surface);
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        transition: all 0.3s;
+    }
+    
+    .info-item:hover {
+        border-color: var(--primary);
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    .info-label {
+        color: var(--text-secondary);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .info-value {
+        color: var(--text);
+        font-size: 16px;
+        font-weight: 600;
+        word-break: break-word;
+    }
+    
+    .info-value.phone {
+        font-family: 'Courier New', monospace;
+    }
+    
+    .info-value.email {
+        color: var(--primary);
+    }
+    
+    .info-value.passport {
+        font-family: 'Courier New', monospace;
+        letter-spacing: 1px;
+    }
+    
+    .date-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 20px;
+    }
+    
+    .date-item {
+        text-align: center;
+        padding: 20px;
+        background: var(--surface);
+        border-radius: 12px;
+        border: 1px solid var(--border);
+    }
+    
+    .date-label {
+        color: var(--text-secondary);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+    }
+    
+    .date-value {
+        color: var(--text);
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+    
+    .date-days {
+        font-size: 12px;
+        color: var(--text-secondary);
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 40px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .action-btn {
+        padding: 14px 28px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--text);
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+    }
+    
+    .action-btn:hover {
+        background: var(--primary);
+        color: #000;
+        border-color: var(--primary);
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(93, 226, 231, 0.3);
+    }
+    
+    .footer {
+        text-align: center;
+        padding: 30px 0;
+        margin-top: 50px;
+        border-top: 1px solid var(--border);
+        color: var(--text-secondary);
+        font-size: 14px;
+    }
+    
+    .loading {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 70vh;
+        gap: 20px;
+    }
+    
+    .loading-spinner {
+        width: 50px;
+        height: 50px;
+        border: 3px solid var(--border);
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    .loading-text {
+        color: var(--text-secondary);
+        font-size: 16px;
+    }
+    
+    .error-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 70vh;
+        gap: 20px;
+        text-align: center;
+    }
+    
+    .error-icon {
+        font-size: 64px;
+        color: var(--danger);
+        margin-bottom: 20px;
+    }
+    
+    .error-title {
+        font-size: 24px;
+        color: var(--text);
+        margin-bottom: 10px;
+    }
+    
+    .error-message {
+        color: var(--text-secondary);
+        font-size: 16px;
+        max-width: 500px;
+        margin-bottom: 30px;
+    }
+    
+    .no-photo {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), #00c6ff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        font-weight: bold;
+        color: #000;
+    }
+    
+    @media (max-width: 768px) {
+        .container {
+            padding: 20px 15px;
+        }
+        
+        .header {
+            flex-direction: column;
+            gap: 20px;
+            text-align: center;
+        }
+        
+        .id-card-header {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .id-avatar {
+            width: 120px;
+            height: 120px;
+        }
+        
+        .id-name {
+            font-size: 24px;
+        }
+        
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .date-info {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .action-btn {
+            justify-content: center;
+        }
+    }
+</style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <a href="index.html" class="back-btn">
+                <span>←</span> Back to ID Portal
+            </a>
+            <div class="logo">
+                <!-- <div class="logo-icon">🆔</div> -->
+                <div class="logo-icon">
+                    <img src="hv.svg" alt="HV Dashboard Logo">
+                </div>
+                <div class="logo-text">ID DETAILS</div>
+            </div>
+        </div>
+        
+        <!-- ID Display Area -->
+        <div id="loading" class="loading">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Loading ID details...</div>
+        </div>
+        
+        <div id="error" class="error-container" style="display: none;">
+            <div class="error-icon">⚠️</div>
+            <div class="error-title">ID Not Found</div>
+            <div class="error-message" id="errorMessage">
+                The requested ID card could not be found. Please check the ID code and try again.
+            </div>
+            <a href="index.html" class="action-btn">
+                <span>←</span> Return to Portal
+            </a>
+        </div>
+        
+        <div id="idContent" style="display: none;">
+            <!-- ID Preview Card -->
+            <div class="id-display">
+                <div class="id-left">
+                    <div class="id-card-preview">
+                        <div class="id-card-header">
+                            <div id="idPhoto" class="no-photo">?</div>
+                            <div class="id-header-info">
+                                <h1 id="idName" class="id-name">Loading...</h1>
+                                <div id="idCode" class="id-code">IIP000</div>
+                                <div class="id-status">
+                                    <div id="validStatus" class="status-badge valid">VALID</div>
+                                    <div class="status-badge">II PILOT</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Personal Information -->
+                    <div class="info-section">
+                        <div class="section-header">
+                            <div class="section-icon">👤</div>
+                            <h2 class="section-title">Personal Information</h2>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">🎂 Date of Birth</div>
+                                <div id="birthDate" class="info-value">Loading...</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">📍 Place of Birth</div>
+                                <div id="birthPlace" class="info-value">Loading...</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">🌍 Nationality</div>
+                                <div id="nationality" class="info-value">Loading...</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">🚻 Gender</div>
+                                <div id="gender" class="info-value">Loading...</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">💉 Blood Group</div>
+                                <div id="bloodGroup" class="info-value">Loading...</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">📏 Height</div>
+                                <div id="height" class="info-value">Loading...</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">📏 Weight</div>
+                                <div id="weight" class="info-value">Loading...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="id-right">
+                    <!-- Contact Information -->
+                    <div class="info-section">
+                        <div class="section-header">
+                            <div class="section-icon">📱</div>
+                            <h2 class="section-title">Contact Information</h2>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">📧 Email Address</div>
+                                <div id="email" class="info-value email">Loading...</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">📞 Mobile Number</div>
+                                <div id="mobile" class="info-value phone">Loading...</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">🏠 Current Address</div>
+                                <div id="address" class="info-value">Loading...</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Official Information -->
+                    <div class="info-section">
+                        <div class="section-header">
+                            <div class="section-icon">📋</div>
+                            <h2 class="section-title">Official Information</h2>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">🛂 Passport Number</div>
+                                <div id="passport" class="info-value passport">Loading...</div>
+                            </div>
+                        </div>
+                        
+                        <div class="date-info">
+                            <div class="date-item">
+                                <div class="date-label">📅 Issue Date</div>
+                                <div id="issueDate" class="date-value">Loading...</div>
+                                <div id="issueDays" class="date-days">Loading...</div>
+                            </div>
+                            <div class="date-item">
+                                <div class="date-label">⏰ Valid Until</div>
+                                <div id="validDate" class="date-value">Loading...</div>
+                                <div id="validDays" class="date-days">Loading...</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Emergency Contact -->
+                    <div class="info-section">
+                        <div class="section-header">
+                            <div class="section-icon">🚨</div>
+                            <h2 class="section-title">Emergency Contact</h2>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">👨‍👩‍👧‍👦 Emergency Contact</div>
+                                <div id="emergencyContact" class="info-value">Loading...</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">📞 Emergency Phone</div>
+                                <div id="emergencyPhone" class="info-value phone">Loading...</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">💼 Relationship</div>
+                                <div id="emergencyRelation" class="info-value">Loading...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a id="printBtn" class="action-btn" onclick="printID()">
+                    <span>🖨️</span> Print ID
+                </a>
+                <a id="downloadBtn" class="action-btn" onclick="downloadID()">
+                    <span>💾</span> Download Details
+                </a>
+                <a href="index.html" class="action-btn">
+                    <span>←</span> Back to Portal
+                </a>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>© 2026 ID Portal System. All rights reserved.</p>
+            <p style="font-size: 12px; margin-top: 5px; color: var(--border);">
+                This is an official identification document
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Get ID from URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const idCode = urlParams.get('id');
+        const gistId = urlParams.get('gistId');
+
+        // Elements
+        const loadingEl = document.getElementById('loading');
+        const errorEl = document.getElementById('error');
+        const errorMessageEl = document.getElementById('errorMessage');
+        const idContentEl = document.getElementById('idContent');
+        
+        // Sample data for demonstration
+        const sampleData = {
+            name: "John Alexander Doe",
+            code: "IIP001",
+            nationality: "United States",
+            passport: "A12345678",
+            mobile: "+1 (555) 123-4567",
+            address: "123 Main Street, New York, USA",
+            email: "john.doe@example.com",
+            gender: "Male",
+            birth: "1990-05-15",
+            birthPlace: "New York, USA",
+            blood: "A+",
+            height: "175 cm",
+            weight: "80 kg",
+            issue: "2023-01-15",
+            valid: "2028-01-15",
+            emergencyName: "Jane Doe",
+            emergencyPhone: "+1 (555) 987-6543",
+            emergencyRelation: "Spouse",
+            photo: null,
+            created: "2023-01-15T10:30:00Z",
+            updated: "2023-01-15T10:30:00Z"
+        };
+
+        // Function to load ID data
+        async function loadIDData() {
+            if (!idCode) {
+                showError("No ID specified in URL");
+                return;
+            }
+
+            try {
+                // Try to load from GitHub Gist first
+                let data = null;
+                
+                if (gistId) {
+                    const token = localStorage.getItem('github_token');
+                    if (token) {
+                        try {
+                            const response = await fetch(`https://api.github.com/gists/${gistId}`, {
+                                headers: {
+                                    'Authorization': `token ${token}`,
+                                    'Accept': 'application/vnd.github.v3+json'
+                                }
+                            });
+                            
+                            if (response.ok) {
+                                const gist = await response.json();
+                                const content = gist.files['idcards.json']?.content;
+                                if (content) {
+                                    const database = JSON.parse(content);
+                                    data = database.find(item => item.code === idCode);
+                                }
+                            }
+                        } catch (e) {
+                            console.log('Could not load from Gist, using localStorage');
+                        }
+                    }
+                }
+                
+                // If not found in Gist, try localStorage
+                if (!data) {
+                    const localData = localStorage.getItem('idcard_database_v2') || 
+                                     localStorage.getItem('idCardDB') || 
+                                     localStorage.getItem('dataDB');
+                    
+                    if (localData) {
+                        let database = [];
+                        try {
+                            database = JSON.parse(localData);
+                            data = database.find(item => item.code === idCode);
+                        } catch (e) {
+                            console.error('Error parsing local data:', e);
+                        }
+                    }
+                }
+                
+                // If still not found, use sample data for demonstration
+                if (!data) {
+                    data = {...sampleData, code: idCode};
+                    showNotification('⚠️ Using demo data - ID not found in database', 'warning');
+                }
+                
+                // Populate the page with data
+                populateIDData(data);
+                
+                // Show content and hide loading
+                loadingEl.style.display = 'none';
+                idContentEl.style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error loading ID data:', error);
+                showError("Failed to load ID data. Please try again.");
+            }
+        }
+
+        // Function to populate data in the UI
+        function populateIDData(data) {
+            // Basic Info
+            document.getElementById('idName').textContent = data.name || 'N/A';
+            document.getElementById('idCode').textContent = data.code || 'N/A';
+            
+            // Photo
+            const photoEl = document.getElementById('idPhoto');
+            if (data.photo) {
+                photoEl.className = 'id-avatar';
+                photoEl.innerHTML = '';
+                const img = document.createElement('img');
+                img.src = data.photo;
+                img.alt = data.name;
+                img.className = 'id-avatar';
+                photoEl.parentNode.replaceChild(img, photoEl);
+                img.id = 'idPhoto';
+            } else {
+                const initials = data.name ? data.name.split(' ').map(n => n[0]).join('').toUpperCase() : '?';
+                photoEl.textContent = initials.substring(0, 2);
+            }
+            
+            // Personal Info
+            document.getElementById('nationality').textContent = data.nationality || 'N/A';
+            document.getElementById('gender').textContent = data.gender || 'Not specified';
+            document.getElementById('birthDate').textContent = formatDate(data.birth);
+            document.getElementById('birthPlace').textContent = data.birthPlace || 'N/A';
+            document.getElementById('bloodGroup').textContent = data.blood || 'N/A';
+            document.getElementById('height').textContent = data.height ? `${data.height} cm` : 'Not specified';
+            document.getElementById('weight').textContent = data.weight ? `${data.weight} kg` : 'Not specified';
+            
+            // Contact Info (only email, mobile, and address)
+            document.getElementById('email').textContent = data.email || 'N/A';
+            document.getElementById('mobile').textContent = data.mobile || 'N/A';
+            document.getElementById('address').textContent = data.address || 'N/A';
+            
+            // Official Info
+            document.getElementById('passport').textContent = data.passport || 'N/A';
+            
+            // Date Info
+            document.getElementById('issueDate').textContent = formatDate(data.issue);
+            document.getElementById('validDate').textContent = formatDate(data.valid);
+            
+            // Calculate days
+            const issueDate = new Date(data.issue);
+            const validDate = new Date(data.valid);
+            const now = new Date();
+            
+            const issueDays = Math.floor((now - issueDate) / (1000 * 60 * 60 * 24));
+            const validDays = Math.floor((validDate - now) / (1000 * 60 * 60 * 24));
+            
+            document.getElementById('issueDays').textContent = `Issued ${issueDays} days ago`;
+            
+            if (validDays > 0) {
+                document.getElementById('validDays').textContent = `Expires in ${validDays} days`;
+                document.getElementById('validStatus').className = 'status-badge valid';
+                document.getElementById('validStatus').textContent = 'VALID';
+            } else {
+                document.getElementById('validDays').textContent = `Expired ${Math.abs(validDays)} days ago`;
+                document.getElementById('validStatus').className = 'status-badge invalid';
+                document.getElementById('validStatus').textContent = 'EXPIRED';
+            }
+            
+            // Emergency Contact
+            document.getElementById('emergencyContact').textContent = data.emergencyName || "Not specified";
+            document.getElementById('emergencyPhone').textContent = data.emergencyPhone || "Not specified";
+            document.getElementById('emergencyRelation').textContent = data.emergencyRelation || "Not specified";
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            } catch (e) {
+                return dateString;
+            }
+        }
+
+        // Show error
+        function showError(message) {
+            loadingEl.style.display = 'none';
+            errorMessageEl.textContent = message;
+            errorEl.style.display = 'flex';
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 16px 24px;
+                background: var(--surface);
+                border-radius: 12px;
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+                z-index: 1001;
+                border-left: 4px solid var(--primary);
+                color: var(--text);
+                font-weight: 500;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            if (type === 'success') notification.style.borderLeftColor = 'var(--success)';
+            if (type === 'error') notification.style.borderLeftColor = 'var(--danger)';
+            if (type === 'warning') notification.style.borderLeftColor = 'var(--warning)';
+            
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Action functions
+        function printID() {
+            window.print();
+        }
+
+        function downloadID() {
+            const name = document.getElementById('idName').textContent;
+            const code = document.getElementById('idCode').textContent;
+            
+            const content = `
+II PILOTS ID CARD DETAILS
+===========================
+
+PERSONAL INFORMATION
+--------------------
+Name: ${name}
+ID Code: ${code}
+Nationality: ${document.getElementById('nationality').textContent}
+Gender: ${document.getElementById('gender').textContent}
+Date of Birth: ${document.getElementById('birthDate').textContent}
+Place of Birth: ${document.getElementById('birthPlace').textContent}
+Blood Group: ${document.getElementById('bloodGroup').textContent}
+Height: ${document.getElementById('height').textContent}
+Weight: ${document.getElementById('weight').textContent}
+
+
+CONTACT INFORMATION
+-------------------
+Email: ${document.getElementById('email').textContent}
+Mobile: ${document.getElementById('mobile').textContent}
+Address: ${document.getElementById('address').textContent}
+
+OFFICIAL INFORMATION
+--------------------
+Passport Number: ${document.getElementById('passport').textContent}
+Issue Date: ${document.getElementById('issueDate').textContent}
+Valid Until: ${document.getElementById('validDate').textContent}
+
+EMERGENCY CONTACT
+-----------------
+Contact: ${document.getElementById('emergencyContact').textContent}
+Phone: ${document.getElementById('emergencyPhone').textContent}
+Relationship: ${document.getElementById('emergencyRelation').textContent}
+
+================================
+Generated on: ${new Date().toLocaleDateString()}
+II Pilots Dashboard System
+            `.trim();
+            
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `IIP_ID_${code}_${name.replace(/\s+/g, '_')}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showNotification('ID details downloaded successfully!', 'success');
+        }
+
+        // Add CSS for slide animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Load data when page loads
+        document.addEventListener('DOMContentLoaded', loadIDData);
+    </script>
+</body>
+</html>
